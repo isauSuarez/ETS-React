@@ -1,0 +1,30 @@
+
+require('dotenv').config();
+
+const db = require('./database/db');
+
+async function probarConexion() {
+    try {
+        const [resultado] = await db.query(`
+            SELECT
+                DATABASE() AS base_datos,
+                CURRENT_USER() AS usuario
+        `);
+
+        console.log('Conexión exitosa con Express y MySQL');
+        console.log(resultado[0]);
+
+        const [tablas] = await db.query('SHOW TABLES');
+
+        console.log('Tablas encontradas:');
+        console.table(tablas);
+
+    } catch (error) {
+        console.error('Error:', error.code || error.message);
+
+    } finally {
+        await db.end();
+    }
+}
+
+probarConexion();

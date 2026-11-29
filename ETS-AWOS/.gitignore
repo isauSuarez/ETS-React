@@ -1,0 +1,16 @@
+# Dependencias
+**/node_modules/
+
+# Variables de entorno
+**/.env
+**/.env.*
+
+# Excepciones para plantillas
+!.env.example
+
+# Archivos temporales
+*.log
+
+# Configuración local
+.DS_Store
+Thumbs.db

@@ -20,9 +20,12 @@ async function probarConexion() {
         console.table(tablas);
 
     } catch (error) {
-        console.error('Error:', error.code || error.message);
-
-    } finally {
+    console.error('Error de conexión con MySQL');
+    console.error('Código:', error.code);
+    console.error('Mensaje:', error.message);
+    console.error('Número:', error.errno);
+    console.error('Estado SQL:', error.sqlState);
+} finally {
         await db.end();
     }
 }

@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
     //el sqlazo termina en order by para que se vean bellakos cawn
     res.json(planes);
   } catch (error) {
-    console.error('Error al consultar planes:', error.code);
+    console.error('Error al consultar planes:', error);
     res.status(500).json({ mensaje: 'No se pudo cargar los planes disponibles.' });
   }
 });

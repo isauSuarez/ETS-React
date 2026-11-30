@@ -1,4 +1,4 @@
-const mysql = require('mysql2/promise');
+/* const mysql = require('mysql2/promise');
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
@@ -12,10 +12,10 @@ const pool = mysql.createPool({
     queueLimit: 0
 });
 
-module.exports = pool;
+module.exports = pool; */
 
 
-/* const mysql = require('mysql2/promise');
+const mysql = require('mysql2/promise');
 
 // la base de todos esta con el isau, entra por tailscale cawn
 const pool = mysql.createPool({
@@ -27,4 +27,3 @@ const pool = mysql.createPool({
 });
 
 module.exports = pool;
- */

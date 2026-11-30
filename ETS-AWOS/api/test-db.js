@@ -25,9 +25,14 @@ async function probarConexion() {
     console.error('Mensaje:', error.message);
     console.error('Número:', error.errno);
     console.error('Estado SQL:', error.sqlState);
-} finally {
+}  finally {
         await db.end();
     }
 }
+
+// desde api 
+//npm start 
+//node test-db.js
+
 
 probarConexion();

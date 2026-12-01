@@ -15,6 +15,7 @@ router.use((req, res, next) => {
 
 router.get('/', async (req, res) => {
   try {
+    // los join traen el nombre del plan y el correo del cliente. las pendientes quedan arriba para que el jefe las vea primero
     const [polizas] = await db.query(
       `SELECT p.idPoliza, pl.nombre AS plan, c.correo AS correoCliente,
               p.nombreEmpresa, p.direccionServicio,
@@ -35,6 +36,7 @@ router.get('/', async (req, res) => {
   }
 });
 
+// param valida el folio que viene en la url antes de meterlo al where del update
 const validarId = param('idPoliza', 'El folio de la póliza no es válido.')
   .isInt({ min: 1, max: 4294967295 });
 
@@ -46,6 +48,7 @@ router.patch('/:idPoliza/activar', validarId, async (req, res) => {
 
   try {
     // solo agarra pendientes, asi dos clics no arrancan el año otra vez cawn
+    // un solo update activa y pone vigencia de un año. si ya cambio el estado, affectedRows queda en cero y respondemos 409
     const [resultado] = await db.query(
       `UPDATE poliza
        SET estado = 'ACTIVA', fechaInicio = CURDATE(),
@@ -72,6 +75,7 @@ router.patch('/:idPoliza/cancelar', validarId, async (req, res) => {
   }
 
   try {
+    // solo se cancela una poliza activa que aun no vence. de paso queda guardado que jefe la cancelo y cuando
     const [resultado] = await db.query(
       `UPDATE poliza
        SET estado = 'CANCELADA', fechaCancelacion = NOW(), idEmpleadoCancela = ?

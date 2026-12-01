@@ -17,11 +17,12 @@ module.exports = pool; */
 
 const mysql = require('mysql2/promise');
 
-// la base de todos esta con el isau, entra por tailscale cawn
+// el pool presta conexiones a las rutas; para una transaccion se pide una sola y se usa hasta guardar o deshacer
+// la base de xampp va en esta compu cawn
 const pool = mysql.createPool({
-  host: '100.110.225.71',
-  user: 'localhost',
-  password: 'yaporfavordiosito',
+  host: '127.0.0.1',
+  user: 'root',
+  password: '',
   database: 'soporte_modular_2026',
   port: 3306
 });

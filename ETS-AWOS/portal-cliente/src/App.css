@@ -96,6 +96,7 @@ body {
   letter-spacing: -.025em;
 }
 
+/* el bloque de acceso y el del panel comparten el degradado verde del ETS viejo */
 .ets-acceso-hero,
 .ets-panel-hero {
   color: #fff;
@@ -297,6 +298,7 @@ body {
   box-shadow: 0 0 0 .2rem rgb(25 135 84 / 16%);
 }
 
+/* cuando se angosta la pantalla, el menu baja a su propia fila para no encimar el logo y el boton */
 @media (max-width: 991px) {
   .ets-nav-menu {
     order: 3;

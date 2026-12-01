@@ -21,6 +21,7 @@ router.post('/iniciosesion', async (req, res) => {
   }
 
   try {
+    // busca el correo normalizado y solo empleados activos. bcrypt compara la clave con el hash que regresa la bd
     const [filas] = await db.query(
       'SELECT idEmpleado, nombres, rol, passwordHash FROM empleado WHERE correo = ? AND activo = 1',
       [correo.trim().toLowerCase()]
@@ -33,6 +34,7 @@ router.post('/iniciosesion', async (req, res) => {
     }
 
     const empleado = { idEmpleado: datos.idEmpleado, nombres: datos.nombres, rol: datos.rol };
+    // la cookie de empleado va aparte de la del cliente para que puedas usar los dos portales en el mismo navegador
     const token = jwt.sign({ idEmpleado: empleado.idEmpleado, tipo: 'empleado' }, claveEmpleado, {
       algorithm: 'HS256',
       expiresIn: '2h'

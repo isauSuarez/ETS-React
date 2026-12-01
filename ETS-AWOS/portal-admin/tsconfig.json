@@ -1,5 +1,6 @@
 {
   "files": [],
+  // la compilacion revisa por separado los componentes de react y la configuracion de vite
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }

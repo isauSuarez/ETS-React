@@ -10,6 +10,7 @@ function RegistroCliente() {
   async function registrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const formulario = evento.currentTarget;
+    // FormData levanta los campos por su atributo name y Axios los manda como json. express vuelve a checar todo antes de guardar
     const datos = Object.fromEntries(new FormData(formulario));
 
     setMensaje('');

@@ -7,6 +7,7 @@ const router = express.Router();
 // metodo get y consulta sqlazo para traer los planes, con sus maximos de servicios cawn
 router.get('/', async (req, res) => {
   try {
+    // el select saca el catalogo con los topes de cada modalidad. cada portal usa el id del plan para identificarlo
     const [planes] = await db.execute(`
       SELECT idPlan, nombre, maxConsultas, maxRemotos, maxPresenciales
       FROM plan

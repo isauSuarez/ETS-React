@@ -9,6 +9,7 @@ router.use(autentificaCliente);
 router.get('/', async (req, res) => {
   try {
     // si ya paso la fecha, se muestra vencida sin mover el estado guardado cawn
+    // el left join conserva las polizas sin tickets. el conteo suma por modalidad solo los del mes que no se cancelaron
     const [polizas] = await db.query(
       `SELECT p.idPoliza, pl.nombre AS plan, p.nombreEmpresa, p.direccionServicio,
               CASE WHEN p.estado = 'ACTIVA' AND p.fechaVencimiento <= CURDATE()
@@ -38,6 +39,7 @@ router.get('/', async (req, res) => {
   }
 });
 
+// primero checa que el folio sea entero y que la empresa y el domicilio tengan texto dentro del largo que admite la bd
 router.post('/', [
   body('idPlan', 'Selecciona un plan válido.').isInt({ min: 1, max: 4294967295 }),
   body('nombreEmpresa', 'Escribe el nombre de la empresa, hasta 150 caracteres.')
@@ -57,6 +59,7 @@ router.post('/', [
   const { idPlan, nombreEmpresa, direccionServicio } = req.body;
 
   try {
+    // que el folio tenga pinta de numero no garantiza que exista; aqui se confirma el plan antes de guardar la solicitud cawn
     const [planes] = await db.query('SELECT nombre, maxConsultas, maxRemotos, maxPresenciales FROM plan WHERE idPlan = ?', [Number(idPlan)]);
     if (planes.length === 0) {
       return res.status(404).json({ mensaje: 'El plan seleccionado ya no está disponible.' });

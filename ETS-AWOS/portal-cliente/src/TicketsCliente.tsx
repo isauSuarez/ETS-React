@@ -27,6 +27,7 @@ function TicketsCliente({ tickets, activas, nuevo, cargando, onNuevo, onVolver, 
   useEffect(() => {
     if (!idDetalle || nuevo) return;
 
+    // si cambias de folio antes de que llegue la respuesta anterior, se cancela para que no se pinte el ticket equivocado
     const solicitud = new AbortController();
     apiCliente.get<DetalleTicket>('/tickets/' + idDetalle, { signal: solicitud.signal })
       .then(({ data }) => setDetalle(data))
@@ -47,7 +48,9 @@ function TicketsCliente({ tickets, activas, nuevo, cargando, onNuevo, onVolver, 
 
   async function crearTicket(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    // aqui si va FormData directo para mandar la foto con los campos. el aviso de 3 MB ahorra una vuelta larga a la api
     const datos = new FormData(evento.currentTarget);
+    // aqui podriamos mostrar una vista previa con URL.createObjectURL antes de mandar la foto cawn
     const imagen = datos.get('imagen');
     if (imagen instanceof File && imagen.size > 3 * 1024 * 1024) {
       setError('La imagen debe pesar hasta 3 MB.');
@@ -80,6 +83,7 @@ function TicketsCliente({ tickets, activas, nuevo, cargando, onNuevo, onVolver, 
 
     try {
       const ruta = '/tickets/' + detalle.idTicket;
+      // hay una ruta para confirmar, devolver o cancelar. el server revisa si el estado todavia permite esa accion
       const { data } = await apiCliente.patch<{ mensaje: string; estado: Ticket['estado'] }>(ruta, { accion, comentario });
       setDetalle({ ...detalle, estado: data.estado });
       setMensaje(data.mensaje);

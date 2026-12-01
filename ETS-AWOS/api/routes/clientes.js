@@ -8,6 +8,7 @@
   const autentificaCliente = require('../middleware/autentificaCliente');
 
   //Este es el endpoint del retgistro de clientes, con validaciones y hash de contraseña cawn
+  // isString checa el tipo, bail se brinca lo demas si ya fallo y trim limpia las orillas de texto antes de medirlo
   router.post('/registro', [
     body('nombres', 'Escribe un nombre de hasta 80 caracteres.')
       .isString().bail().trim().isLength({ min: 1, max: 80 }),
@@ -21,7 +22,7 @@
       .isString().bail().isLength({ min: 8 }).bail()
       .custom((password) => Buffer.byteLength(password, 'utf8') <= 72)
       .withMessage('La contraseña es demasiado larga.'),
-      // la validacion de la contraseña es porque si es muy larga, bcrypt no la puede hashear y se rompe todo cawn
+      // bcrypt solo usa los primeros 72 bytes; rechazamos las claves mas largas para que no se recorten por debajo del agua cawn
 
   ], async (req, res) => {
     const errores = validationResult(req);
@@ -36,6 +37,7 @@
       const passwordHash = await bcrypt.hash(password, 10);
 
       // este es el cuero del sqlazo, que inserta el cliente en la base de datos cawn
+      // los signos ? toman los valores del arreglo en ese orden. el correo va en minusculas y la clave va como hash
       const [resultado] = await db.query(
         `INSERT INTO cliente (nombres, apellidos, correo, telefono, passwordHash)
         VALUES (?, ?, ?, ?, ?)`,
@@ -86,6 +88,7 @@
       }
 
       const perfil = { idCliente: cliente.idCliente, nombres: cliente.nombres };
+      // al entrar se firma el id del cliente. la cookie HttpOnly la manda el navegador sin pasarle el token al javascript de la pantalla
       const token = jwt.sign({ ...perfil, tipo: 'cliente' }, claveJwt, {
         algorithm: 'HS256',
         expiresIn: '2h'
@@ -103,6 +106,7 @@
     }
   });
 
+  // se busca el nombre en la bd otra vez para que salga el nuevo si el cliente edito su perfil
   router.get('/sesion', autentificaCliente, async (req, res) => {
     try {
       const [filas] = await db.query('SELECT idCliente, nombres FROM cliente WHERE idCliente = ?',
@@ -129,6 +133,7 @@
     }
   });
 
+  // el perfil que se cambia es el de la cookie. aunque el body traiga otro folio, la consulta usa el de la sesion cawn
   router.patch('/perfil', autentificaCliente, [
     body('nombres', 'Escribe un nombre de hasta 80 caracteres.')
       .isString().bail().trim().isLength({ min: 1, max: 80 }),

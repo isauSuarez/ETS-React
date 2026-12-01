@@ -32,6 +32,7 @@ function PanelCliente({ nombre, planes, errorSesion, onSalir, onNombre }: PanelP
 
   async function cargarPanel() {
     setError('');
+    // allSettled deja mostrar lo que si cargo aunque falle la otra consulta: polizas y tickets se piden al mismo tiempo
     const [respuestaPolizas, respuestaTickets] = await Promise.allSettled([
       apiCliente.get<Poliza[]>('/polizas'),
       apiCliente.get<Ticket[]>('/tickets')
@@ -53,6 +54,7 @@ function PanelCliente({ nombre, planes, errorSesion, onSalir, onNombre }: PanelP
     if (siguiente !== 'perfil') void cargarPanel();
   }
 
+  // las tarjetas salen de los datos ya cargados. los tickets cerrados o cancelados no cuentan como pendientes de trabajo
   const activas = polizas.filter((poliza) => poliza.estado === 'ACTIVA');
   const pendientes = tickets.filter((ticket) => ticket.estado === 'PENDIENTE_APROBACION');
   const enCurso = tickets.filter((ticket) => ticket.estado !== 'CERRADO' && ticket.estado !== 'CANCELADO');

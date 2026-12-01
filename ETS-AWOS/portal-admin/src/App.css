@@ -1,0 +1,70 @@
+body {
+  min-height: 100vh;
+  color: #17352c;
+  background: radial-gradient(ellipse at 10% 0%, #caeee0, transparent 37rem), #edf6f1;
+}
+
+.ets-admin-header {
+  background: rgb(255 255 255 / 93%);
+  border-bottom: 1px solid #d8e9e0;
+  backdrop-filter: blur(12px);
+}
+
+.ets-admin-header img {
+  object-fit: contain;
+}
+
+.ets-admin-card {
+  background: #fff;
+  border: 1px solid #d8e9e0;
+  border-radius: 1.15rem;
+  box-shadow: 0 .3rem 1.1rem rgb(26 81 60 / 6%);
+}
+
+/* el encabezado conserva el degradado verde del ETS viejo. clamp ajusta el espacio para que quepa en celular */
+.ets-admin-hero {
+  color: #fff;
+  background: linear-gradient(135deg, #104636, #127458);
+  border-radius: 1.2rem;
+  padding: clamp(1.25rem, 4vw, 2.3rem);
+}
+
+.ets-admin-hero p {
+  color: #e2f5eb;
+}
+
+.ets-admin-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem;
+}
+
+.ets-admin-tag {
+  display: inline-block;
+  background: #e1f3e9;
+  color: #155840;
+  border-radius: 2rem;
+  font-size: .82rem;
+  font-weight: 650;
+  padding: .32rem .65rem;
+}
+
+/* el fondo distingue formularios de accion del historial y de las tablas de consulta */
+.ets-admin-acciones {
+  padding: 1rem;
+  border-radius: .75rem;
+  background: #f0f7f3;
+  border: 1px solid #d8e9e0;
+}
+
+.ets-admin-nota {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ets-admin-imagen {
+  max-height: 19rem;
+  object-fit: contain;
+}

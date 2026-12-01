@@ -3,6 +3,7 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "target": "es2023",
     "lib": ["ES2023"],
+    // vite.config corre en node; por eso este archivo usa sus tipos aparte del portal
     "types": ["node"],
     "skipLibCheck": true,
 

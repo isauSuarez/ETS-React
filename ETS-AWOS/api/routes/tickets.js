@@ -8,6 +8,7 @@ const { cargarImagen, leerImagen, borrarTemporal } = require('../libs/almacenTic
 const cupos = { CONSULTA: 'maxConsultas', REMOTO: 'maxRemotos', PRESENCIAL: 'maxPresenciales' };
 
 router.use(autentificaCliente);
+// el folio tiene que entrar en un entero sin signo como el de la bd. se valida una vez para cualquier ruta que use ese parametro
 router.param('idTicket', (req, res, next, idTicket) => {
   if (!/^\d+$/.test(idTicket) || Number(idTicket) < 1 || Number(idTicket) > 4294967295) {
     return res.status(400).json({ mensaje: 'El folio del ticket no es válido.' });
@@ -47,6 +48,7 @@ router.get('/:idTicket', async (req, res) => {
     );
     if (!tickets[0]) return res.status(404).json({ mensaje: 'Ticket no encontrado.' });
 
+    // el cliente ve las notas de solucion y sus respuestas; los movimientos internos de asignacion se quedan en el portal del personal
     const [historial] = await db.query(
       `SELECT h.accion, h.comentario,
               CONCAT_WS(' ', e.nombres, e.apellidos) AS tecnico,
@@ -85,6 +87,7 @@ router.get('/:idTicket/imagen', async (req, res) => {
   }
 });
 
+// multer lee la foto y los campos primero; despues express-validator verifica la poliza, la modalidad y lo que escribio el cliente
 router.post('/', cargarImagen, [
   body('idPoliza', 'Selecciona una póliza válida.').isInt({ min: 1, max: 4294967295 }),
   body('modalidad', 'Selecciona una modalidad válida.').isString().bail().isIn(Object.keys(cupos)),
@@ -110,6 +113,7 @@ router.post('/', cargarImagen, [
     await conexion.beginTransaction();
 
     // amarra la poliza antes de contar, asi dos tickets no se chingan el ultimo cupo cawn
+    // FOR UPDATE aparta esa poliza hasta terminar la transaccion. el siguiente ticket tiene que esperar antes de contar
     const [polizas] = await conexion.query(
       `SELECT idPlan, estado,
               DATE_FORMAT(fechaInicio, '%Y-%m-%d') AS fechaInicio,
@@ -123,6 +127,7 @@ router.post('/', cargarImagen, [
       return res.status(409).json({ mensaje: 'El ticket necesita una póliza activa.' });
     }
 
+    // la consulta trae los topes del plan y cuenta los tickets de esa modalidad desde el primero del mes hasta antes del siguiente
     const [planes] = await conexion.query(
       `SELECT maxConsultas, maxRemotos, maxPresenciales,
               DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s') AS fechaCreacion,
@@ -135,6 +140,7 @@ router.post('/', cargarImagen, [
       [idPoliza, modalidad, poliza.idPlan]
     );
     const plan = planes[0];
+    // se usa la misma fecha de mariaDB para checar vigencia y crear el ticket; el dia del vencimiento ya queda fuera
     const hoy = plan.fechaCreacion.slice(0, 10);
     if (!poliza.fechaInicio || !poliza.fechaVencimiento ||
         hoy < poliza.fechaInicio || hoy >= poliza.fechaVencimiento) {
@@ -144,6 +150,7 @@ router.post('/', cargarImagen, [
       return res.status(409).json({ mensaje: 'Ya agotaste los eventos de esta modalidad para el mes.' });
     }
 
+    // el ticket, su primer movimiento y la foto se guardan en la misma transaccion; si falla algo no queda medio ticket cawn
     const [resultado] = await conexion.query(
       `INSERT INTO ticket (idPoliza, asunto, descripcion, modalidad, fechaCreacion)
        VALUES (?, ?, ?, ?, ?)`,
@@ -206,11 +213,13 @@ router.patch('/:idTicket', [
     const ticket = tickets[0];
     if (!ticket) return res.status(404).json({ mensaje: 'Ticket no encontrado.' });
 
+    // cancelar se permite solo antes de asignar. confirmar o rechazar solo aplica cuando el tecnico ya mando una solucion
     const estadoRequerido = accion === 'CANCELAR' ? 'SIN_ASIGNAR' : 'PENDIENTE_APROBACION';
     if (ticket.estado !== estadoRequerido) {
       return res.status(409).json({ mensaje: 'El estado del ticket ya cambió. Actualiza el detalle.' });
     }
 
+    // rechazar regresa el mismo ticket a la bandeja; como no se crea otro folio, el cupo sigue siendo el mismo
     const cambios = {
       SOLUCIONADO: { estado: 'CERRADO', historial: 'APROBADO', mensaje: 'Ticket cerrado.' },
       NO_SOLUCIONADO: { estado: 'SIN_ASIGNAR', historial: 'NO_SOLUCIONADO', mensaje: 'El ticket volvió a la bandeja del dispatcher.' },
@@ -233,6 +242,7 @@ router.patch('/:idTicket', [
       [cambio.estado, cambio.estado, cambio.estado, idTicket]
     );
 
+    // este update solo pone fecha de cierre si se resolvio. si vuelve a la bandeja, quita al tecnico despues de anotarlo
     await conexion.commit();
     res.json({ estado: cambio.estado, mensaje: cambio.mensaje });
   } catch (error) {

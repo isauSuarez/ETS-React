@@ -27,6 +27,7 @@ function PolizasCliente({ planes, polizas, solicitud, cargando, onSolicitud, onV
     setMensaje('');
 
     try {
+      // el server regresa el folio recien creado en pendiente. con onCreada lo metemos a la lista del panel cawn
       const { data } = await apiCliente.post<Poliza>('/polizas', datos);
       onCreada(data);
       setMensaje('Póliza #' + data.idPoliza + ' solicitada. Quedó pendiente de aprobación.');
@@ -38,6 +39,7 @@ function PolizasCliente({ planes, polizas, solicitud, cargando, onSolicitud, onV
     }
   }
 
+  // el panel decide si estas viendo la lista o el formulario. cuando la poliza esta activa se muestra el tope menos los eventos usados
   if (solicitud) {
     return (
       <section className="ets-card p-4 p-lg-5">
@@ -110,6 +112,7 @@ function PolizasCliente({ planes, polizas, solicitud, cargando, onSolicitud, onV
               <p className="mb-2 ets-wrap"><i className="bi bi-geo-alt me-1" aria-hidden="true" /> {poliza.direccionServicio}</p>
               <p className="mb-3">
                 <i className="bi bi-calendar3 me-1" aria-hidden="true" />
+                {/* aqui podriamos poner un aviso cuando falten 30 dias para que venza la poliza cawn */}
                 {poliza.fechaVencimiento ? ' Vence el ' + fechaCorta(poliza.fechaVencimiento) : ' Vigencia por definir'}
               </p>
               {poliza.estado === 'ACTIVA' && (

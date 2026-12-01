@@ -15,6 +15,7 @@ function PerfilCliente({ onNombre }: { onNombre: (nombre: string) => void }) {
   const [mensaje, setMensaje] = useState('');
   const [guardando, setGuardando] = useState(false);
 
+  // el formulario se llena con el perfil de la sesion; editar el nombre tambien actualiza el saludo del panel
   useEffect(() => {
     apiCliente.get<Perfil>('/clientes/perfil')
       .then(({ data }) => setPerfil(data))
@@ -29,6 +30,7 @@ function PerfilCliente({ onNombre }: { onNombre: (nombre: string) => void }) {
 
     try {
       const datos = Object.fromEntries(new FormData(evento.currentTarget));
+      // FormData manda los campos editables. el correo solo se muestra y se queda fuera de la peticion
       const { data } = await apiCliente.patch<Omit<Perfil, 'correo'> & { mensaje: string }>(
         '/clientes/perfil', datos
       );

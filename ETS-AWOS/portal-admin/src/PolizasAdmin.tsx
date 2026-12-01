@@ -48,6 +48,7 @@ function PolizasAdmin() {
     setMensaje('');
 
     try {
+      // el boton manda la accion y el folio. luego se recarga la lista para mostrar la vigencia que guardo la bd
       const { data } = await axios.patch<{ mensaje: string }>(
         urlPolizas + '/' + idPoliza + '/' + accion, {}, opciones
       );

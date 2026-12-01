@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 export const urlApi = 'http://localhost:3000/api';
+// se comparte la url de express y withCredentials hace que el navegador mande la cookie aunque vite este en otro puerto
 export const apiCliente = axios.create({ baseURL: urlApi, withCredentials: true });
 
 export interface Plan {
@@ -80,6 +81,7 @@ export function mensajeApi(error: unknown, fallback: string) {
   return axios.isAxiosError<{ mensaje: string }>(error) ? error.response?.data?.mensaje ?? fallback : fallback;
 }
 
+// ordena el pedazo de la fecha para mostrar dia mes y año. como es texto no se mueve por la zona horaria
 export function fechaCorta(valor: string) {
   return valor.slice(0, 10).split('-').reverse().join('/') + valor.slice(10);
 }

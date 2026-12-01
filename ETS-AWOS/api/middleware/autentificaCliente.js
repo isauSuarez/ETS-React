@@ -6,6 +6,7 @@ function autentificaCliente(req, res, next) {
 
   let token;
   try {
+    // verify revisa la firma y que el token siga vigente; leerlo sin verificarlo dejaria que te manden cualquier folio cawn
     token = jwt.verify(req.cookies.tokenCliente, claveJwt, {
       algorithms: ['HS256']
     });
@@ -13,6 +14,7 @@ function autentificaCliente(req, res, next) {
     return res.status(401).json({ mensaje: 'Inicia sesión como cliente.' });
   }
 
+  // ademas de estar firmado, el token tiene que ser de cliente y traer un id entero valido
   if (token.tipo !== 'cliente' || !Number.isInteger(token.idCliente) || token.idCliente < 1) {
     return res.status(401).json({ mensaje: 'Inicia sesión como cliente.' });
   }

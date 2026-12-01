@@ -1,5 +1,6 @@
 SET NAMES utf8mb4;
 
+-- el script se puede correr otra vez: crea las tablas faltantes y los inserts de demo respetan las filas que ya existen
 CREATE DATABASE IF NOT EXISTS soporte_modular_2026
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_general_ci;
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS empleado (
 ) ENGINE=InnoDB;
 
 -- la vigencia empieza cuando el jefe activa la poliza cawn
+-- cada poliza apunta a un cliente y un plan. un cliente puede tener varios domicilios con polizas distintas
 CREATE TABLE IF NOT EXISTS poliza (
     idPoliza INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     idCliente INT UNSIGNED NOT NULL,
@@ -73,6 +75,7 @@ CREATE TABLE IF NOT EXISTS ticket (
     fechaCreacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fechaCierre DATETIME NULL,
 
+    -- el indice de cupo busca por poliza, modalidad y mes. los otros dos ayudan a sacar la bandeja y los asignados
     INDEX idx_ticket_cupo (idPoliza, modalidad, fechaCreacion),
     INDEX idx_ticket_bandeja (estado, fechaCreacion),
     INDEX idx_ticket_tecnico (idTecnicoAsignado, estado),
@@ -82,6 +85,7 @@ CREATE TABLE IF NOT EXISTS ticket (
 ) ENGINE=InnoDB;
 
 -- la imagen queda en la bd compartida para que se vea en las compus de todos cawn
+-- una imagen por ticket: el folio es la llave y el blob guarda los bytes para poder servirlos desde la api
 CREATE TABLE IF NOT EXISTS ticket_imagen (
     idTicket INT UNSIGNED PRIMARY KEY,
     tipoMime VARCHAR(20) NOT NULL,
@@ -110,12 +114,14 @@ CREATE TABLE IF NOT EXISTS ticket_historial (
     FOREIGN KEY (idEmpleadoAutor) REFERENCES empleado (idEmpleado),
     FOREIGN KEY (idTecnicoRelacionado) REFERENCES empleado (idEmpleado),
 
+    -- cada movimiento tiene un autor: cliente o empleado. el tecnico relacionado sirve para recordar a quien le toco
     CONSTRAINT chk_historial_un_autor CHECK (
         (idClienteAutor IS NOT NULL AND idEmpleadoAutor IS NULL)
         OR (idClienteAutor IS NULL AND idEmpleadoAutor IS NOT NULL)
     )
 ) ENGINE=InnoDB;
 
+-- el nombre del plan es unico; si corres el sql de nuevo, se conservan los cupos que ya tenga ese plan cawn
 INSERT INTO plan (nombre, maxConsultas, maxRemotos, maxPresenciales)
 VALUES
     ('Básico', 4, 4, 2),

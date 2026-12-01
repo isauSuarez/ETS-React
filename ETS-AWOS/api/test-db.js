@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const db = require('./database/db');
 
+// esta prueba usa la conexion del proyecto para revisar mariaDB desde la terminal sin arrancar el portal
 async function probarConexion() {
     try {
         const [resultado] = await db.query(`

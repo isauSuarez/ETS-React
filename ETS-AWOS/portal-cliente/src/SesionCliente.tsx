@@ -18,6 +18,7 @@ function SesionCliente({ children, planes }: { children: ReactNode; planes: Plan
   const [registro, setRegistro] = useState(false);
   const [error, setError] = useState('');
 
+  // al recargar, el navegador conserva la cookie. /sesion pregunta al server si todavia sirve para abrir el panel
   useEffect(() => {
     apiCliente.get<{ cliente: Cliente }>('/clientes/sesion')
       .then(({ data }) => setCliente(data.cliente))
@@ -27,6 +28,8 @@ function SesionCliente({ children, planes }: { children: ReactNode; planes: Plan
       .finally(() => setRevisando(false));
   }, []);
 
+  // aqui podriamos poner inicio de sesion o registro con cuenta de google cawn
+  // express tendria que verificar el token de google antes de abrir nuestra sesion
   async function iniciarSesion(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const datos = Object.fromEntries(new FormData(evento.currentTarget));
@@ -44,6 +47,7 @@ function SesionCliente({ children, planes }: { children: ReactNode; planes: Plan
     }
   }
 
+  // primero se borra la cookie desde express y luego se limpia el cliente en react
   async function cerrarSesion() {
     setError('');
     try {

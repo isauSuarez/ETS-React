@@ -11,6 +11,7 @@ function App() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
+  // al abrir el portal se trae el catalogo de la api; las tarjetas salen de la respuesta y no de un arreglo de planes escrito aqui
   useEffect(() => {
     apiCliente.get<Plan[]>('/planes')
       .then(({ data }) => setPlanes(data))
